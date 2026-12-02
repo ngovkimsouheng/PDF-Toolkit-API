@@ -1,7 +1,9 @@
+from typing import Annotated
+
 from fastapi import APIRouter, File, Query, UploadFile, status
 from fastapi.responses import StreamingResponse
 
-from app.schemas.pdf import ExtractTextResponse
+from app.schemas.pdf import ExtractTextResponse, SplitQueryParams
 from app.services.pdf_service import (
     extract_text_from_pdf,
     merge_pdfs,
@@ -49,17 +51,10 @@ async def merge_pdf_endpoint(
     },
 )
 async def split_pdf_endpoint(
+    query: Annotated[SplitQueryParams, Query()],
     file: UploadFile = File(..., description="Source PDF file"),
-    pages: str = Query(
-        ...,
-        description="Page range to extract (1-based)",
-        openapi_examples={
-            "range": {"summary": "Page range", "value": "1-3"},
-            "mixed": {"summary": "Specific pages and ranges", "value": "1,3,5-6"},
-        },
-    ),
 ):
-    split_stream = await split_pdf(file, pages)
+    split_stream = await split_pdf(file, query.pages)
     return StreamingResponse(
         split_stream,
         media_type="application/pdf",

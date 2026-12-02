@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 
 from app.routers import pdf
+from app.schemas.pdf import HealthResponse
 
 app = FastAPI(
     title="PDF Toolkit API",
@@ -43,6 +44,6 @@ def custom_openapi():
 app.openapi = custom_openapi
 
 
-@app.get("/", tags=["Health"])
+@app.get("/", response_model=HealthResponse, tags=["Health"])
 async def root():
-    return {"message": "PDF Toolkit API is running. Visit /docs for Swagger UI."}
+    return HealthResponse(message="PDF Toolkit API is running. Visit /docs for Swagger UI.")
